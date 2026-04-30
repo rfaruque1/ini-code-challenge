@@ -1,73 +1,37 @@
 # React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This is a React (Vite) frontend for the Recipe Companion challenge.
 
-Currently, two official plugins are available:
+What’s implemented
+File upload to POST /upload
+Recipe parsing and rendering (title, ingredients, steps)
+Initial integration with the agent state (RecipeContext)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+How to run
+npm install
+npm run dev
 
-## React Compiler
+Make sure the backend is running on: http://localhost:8000
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Architecture
 
-## Expanding the ESLint configuration
+The backend exposes:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+POST /upload → returns { threadId, runId, state }
+POST /copilotkit → AG-UI endpoint for agent interaction
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+The frontend:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Stores threadId and state from /upload
+Uses that state to render the recipe
+Attempts to connect to the agent via CopilotKit (useCoAgent)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Built an internal component library for the individual componment parts to make it easier to build.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Known Issues / Limitations
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+The main challenge I encountered was integrating the frontend with the agent layer. The UI layer itself was the simplist part for me to implement. While the backend itself worked well, the integration path is unclear and mixes agui and CopilotKit concepts without defining a single, complete frontend approach. The README references CopilotKit (useCoAgent, CopilotRuntime, HttpAgent), but the example provided does not align cleanly with a standard React setup, and there’s no end to end working example showing how the agent should be wired. This made it ambiguous as to whether the frontend should use CopilotKit as the runtime or call the agui endpoint directly. 
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+As a result, a significant amount of time was spent exploring multiple integration paths rather than focusing on building the UI and user experience. Additionally, development was impacted by the LLM minute quota limits (Gemini), which interrupted further development and made it difficult to fully complete the chat driven functionality.
+
+Given more time, I would've implemented error handling and animations etc.
